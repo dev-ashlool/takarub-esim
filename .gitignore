@@ -21,3 +21,8 @@ Thumbs.db
 
 ### Logs ###
 *.log
+
+### Local secrets (SMTP, DB passwords, etc.) ###
+src/main/resources/application-local.yml
+LOCAL_DEV_HANDOFF.txt
+dist/
