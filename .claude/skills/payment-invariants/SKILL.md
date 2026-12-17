@@ -122,9 +122,26 @@ racing → exactly one wins. *Test:* concurrent transition test.
 parse errors → `UNKNOWN`, resolved by polling. *Why:* `FAILED` invites a double charge;
 `SUCCEEDED` gives goods away unpaid.
 
-**S5. Only the Orchestrator sets `SUCCEEDED`, and only after:** verified signature/checksum,
-`getTransaction` confirms status SUCCESS, amount equals the intent's QAR amount,
-`website_ref_no` equals the attempt id, merchant id matches, and not test mode in production.
+**S5. Only the Orchestrator sets `SUCCEEDED`, and only after all of these pass:**
+- webhook checksum verified (constant-time). After this, the webhook's own fields
+  are trusted as sent by Sadad;
+- webhook `merchantId` equals the configured merchant id;
+- webhook `websiteRefNo` equals the attempt id;
+- webhook `isTestMode = 0` in production;
+- `getTransaction` (queried with the webhook's `transactionNumber`) has
+  `transactionstatusId = 3`;
+- `getTransaction` amount and webhook `txnAmount` both equal the intent amount
+  (gross vs net of `servicecharge`: `TBD`).
+
+Without a verified webhook (poller-only path), attempt id, merchant and test mode
+cannot be verified: the attempt does not become `SUCCEEDED` and goes to manual review.
+No check is ever skipped.
+
+The five webhook fields used above (`transactionNumber`, `merchantId`, `websiteRefNo`,
+`isTestMode`, `txnAmount`) are covered by the checksum by inference from Sadad's rule
+"all body fields except `checksumhash`" (webhook guide; Integration guide p.3), not from a
+separate field list in the documents. Numeric value representation in the checksum string:
+`TBD`. Sandbox test 13 (sadad-provider §10) must pass before go-live.
 
 **S6. Suspicious success goes `ON_HOLD`,** not `SUCCEEDED`: success on an order with failures
 above threshold (`TBD`), from a blocklisted subject, or flagged by the Risk Engine.
@@ -155,8 +172,11 @@ Risk Engine counter. *Why:* the old Fatora webhook was open without a signature.
 **W2. Store raw before processing (inbox).** Raw body into `provider_events` first; processing
 happens in a worker. *Test:* crash after store → event processed on restart.
 
-**W3. Dedupe.** Unique key on `(provider, dedupe_key)`; for Sadad the dedupe key is
-`transactionNumber + ":" + transactionStatus` (Sadad sends no event id).
+**W3. Dedupe.** Unique key on `(provider, dedupe_key)`. Sadad's documented webhook has no
+event id or timestamp (Integration guide p.2-3, webhook guide). Proposed dedupe key
+(our design, not from Sadad): `transactionNumber + ":" + transactionStatus`.
+Whether Sadad resends webhooks, and whether each card try gets a new
+`transactionNumber`: `TBD`.
 
 **W4. Acknowledge fast** with exactly what the provider expects (Sadad: HTTP 200 and
 `{"status":"success"}`), before heavy work.
@@ -186,6 +206,8 @@ state change (transactional outbox), then relayed. No dual writes.
 
 **L2. Refunds never exceed captured.** Sum of refunds ≤ charge per intent. Sadad's
 `refundTransaction` documents no amount field; whether partial refunds exist is `TBD`.
+How a refund is confirmed is `TBD`: the `refundTransaction` success sample shows
+`isRefund: false`. No intent becomes `REFUNDED` without a reliable confirmation from Sadad.
 
 **L3. Ledger totals equal the provider statement** for any closed period.
 
@@ -214,8 +236,11 @@ alerts; reopening is manual by an admin. Threshold `TBD`.
 
 **K6. Counters fail closed for guests** if Redis is unavailable.
 
-**K7. No decline codes from Sadad,** so rules rely on counts and ratios, not reason codes.
-Store `RESPCODE`/`RESPMSG` when present anyway.
+**K7. Sadad's documents define no decline-reason codes.** Webhook failure is shown only
+as `message = failed` and `transactionStatus = 2`, with no reason field. The callback has
+`RESPCODE` (1 = success, any other = failed; other values undocumented, `TBD`) and
+`RESPMSG`, and the callback is display-only (W7).
+Rules rely on counts and ratios. Store `RESPCODE`/`RESPMSG`/`message` raw.
 
 **K8. Guest checkout requires Email OTP** before a session; the verified email is the guest's
 risk identity; guest limits are lower than registered (`TBD`).

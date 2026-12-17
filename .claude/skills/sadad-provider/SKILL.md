@@ -44,7 +44,7 @@ Fields (Appendix A of the integration guide):
 | `MOBILE_NO` | Digits only with country code, e.g. `97455556666` |
 | `EMAIL` | Customer email |
 | `txnDate` | `YYYY-MM-DD HH:mm:ss` (timezone `TBD`, to be confirmed by Sadad) |
-| `VERSION` | `1.1` (Sadad then uses `TXN_AMOUNT` as the total). Note: **1.1**, not 2.1 |
+| `VERSION` | `1.1`, documented for multiple products (signature guide, "Additionally"); when sent it is part of the signature (demo page). Sending it for a single product: `TBD`. No value 2.1 exists in any Sadad document. |
 | `SADAD_WEBCHECKOUT_PAGE_LANGUAGE` | Optional `eng` / `arb`; if sent it **must** be in the signature |
 | `productdetail[n][order_id/amount/quantity]` | Sent in the form, **excluded** from the signature |
 | `signature` | See §4 |
@@ -152,10 +152,13 @@ number goes to manual review, not silently `EXPIRED`.
 | `transactionStatus` / `transactionstatusId` = 3 (SUCCESS) | candidate `SUCCEEDED` (Orchestrator decides, may be `ON_HOLD`) |
 | 2 (failed) | `FAILED` |
 | 1 (in progress) | `PENDING` |
-| `isRefund=true` | `REFUNDED` (meaning of `isRefund` to be confirmed by Sadad, `TBD`) |
+| `isRefund=true` | `REFUNDED` only with a reliable refund confirmation from Sadad (see below; meaning of `isRefund` `TBD`) |
 | anything else, missing, timeout, 5xx | `UNKNOWN` |
 
 No decline codes exist; store `RESPCODE`/`RESPMSG`/`message` raw for investigation.
+
+How a refund is confirmed is `TBD`: the `refundTransaction` success sample shows
+`isRefund: false`. No intent becomes `REFUNDED` without a reliable confirmation from Sadad.
 
 ## 9. Resilience
 - Timeouts: connect / read values `TBD` (set by the human).
@@ -189,6 +192,16 @@ No decline codes exist; store `RESPCODE`/`RESPMSG`/`message` raw for investigati
 10. Session lifetime on their side; can a session be cancelled?
 11. Webhook retry policy; is there any stable event id or timestamp?
 12. `txnDate` timezone; `servicecharge` settlement and whether it appears in reports.
+13. Does `getTransaction` return `website_ref_no` for web checkout transactions? Does it
+    include the merchant id and a test-mode flag?
+14. Is `amount` in `getTransaction` the gross amount paid, or net of `servicecharge`?
+15. Should `VERSION=1.1` be sent for a single-product order?
+16. Is `SADAD_WEBCHECKOUT_PAGE_LANGUAGE` case-sensitive ("eng" in the guide, "ENG" in the demo)?
+17. How do we confirm that a refund succeeded? The `refundTransaction` sample shows
+    `isRefund: false`.
+18. What `RESPCODE` values exist besides 1, and what do they mean?
+19. Does Sadad retry a webhook after a failed delivery (how often, for how long)? Does each
+    card attempt within one checkout session get its own `transactionNumber`?
 
 ## Sources
 Sadad documents listed above. Structure borrowed from PaymobAccept's official integration
