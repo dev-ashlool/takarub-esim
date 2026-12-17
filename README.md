@@ -1117,11 +1117,16 @@ Tests use an in-memory H2 database in MySQL compatibility mode. No external data
 | `MAIL_ENABLED` | Enable real email sending (`true`/`false`) | `false` |
 | `SMTP_ENCRYPTION_PASSWORD` | AES-256 encryption master password | _(dev default)_ |
 | `SMTP_ENCRYPTION_SALT` | Hex-encoded AES-256 salt | `ab12cd34ef567890` |
+| `SPRING_PROFILES_ACTIVE` | Set to `prod` to enable HTTPS (`application-prod.yml`) | _(none)_ |
+| `SERVER_PORT` | HTTP(S) port | `8080` (`8090` with `prod`) |
+| `SSL_CERTIFICATE_PATH` | PEM certificate chain (prod only) | `D:/cert/fullchain.crt` |
+| `SSL_CERTIFICATE_KEY_PATH` | PEM private key (prod only) | `D:/cert/private.key` |
 
 **Production Checklist:**
 - Set `IDENTITY_JWT_SECRET` to a secure, random 32+ character string
 - Set `SMTP_ENCRYPTION_PASSWORD` to a secure, unique password
 - Set `SMTP_ENCRYPTION_SALT` to a random hex string (16+ hex characters)
+- Set `SPRING_PROFILES_ACTIVE=prod` so HTTPS is enabled on port 8090
 - Never use default values in production
 
 ---
