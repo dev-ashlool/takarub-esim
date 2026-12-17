@@ -1,0 +1,8 @@
+# Production profile: activate with SPRING_PROFILES_ACTIVE=prod.
+# HTTPS with a PEM certificate. Paths can be overridden per server via env vars.
+server:
+  port: ${SERVER_PORT:8090}
+  ssl:
+    enabled: true
+    certificate: ${SSL_CERTIFICATE_PATH:D:/cert/fullchain.crt}
+    certificate-private-key: ${SSL_CERTIFICATE_KEY_PATH:D:/cert/private.key}
