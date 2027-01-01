@@ -5,7 +5,6 @@ import java.time.Instant;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
-import jakarta.persistence.Lob;
 import jakarta.persistence.Table;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -54,8 +53,7 @@ public class ProvisionedEsimJpaEntity {
     @Column(name = "puk", length = 32)
     private String puk;
 
-    @Lob
-    @Column(name = "qr_string")
+    @Column(name = "qr_string", columnDefinition = "TEXT")
     private String qrString;
 
     @Column(name = "created_at", nullable = false, updatable = false)
