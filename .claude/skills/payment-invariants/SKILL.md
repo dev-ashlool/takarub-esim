@@ -232,9 +232,15 @@ architecture doc, set by the human). Thresholds live in config/DB, not code.
 **K4. Failure-ratio circuit breaker** per provider and per system, opens automatically and
 alerts; reopening is manual by an admin. Threshold `TBD`.
 
-**K5. Manual kill switch** per provider/system, from config, no deploy.
+**K5. Manual kill switch** per provider/system, no deploy: the `kill_switches` table in MySQL,
+read every 5 seconds; the config lists stay as a backup, and checkout stops if either says so. If the
+table was never read since start, checkout stops (fail closed); a failed read keeps the last value.
+Every change, by hand in SQL too, is written to `audit_log` by DB triggers (A1).
+(Shlool, 25 Dec 2026, decision log row 29.)
 
-**K6. Counters fail closed for guests** if Redis is unavailable.
+**K6. Redis unavailable: counts fall back to MySQL** (`risk_events`, same thresholds, indexed
+columns), with an alert. If MySQL is unavailable too, no session opens (503). Never "allow all".
+(Shlool, 25 Dec 2026, decision log row 27; replaces "fail closed for guests".)
 
 **K7. Sadad's documents define no decline-reason codes.** Webhook failure is shown only
 as `message = failed` and `transactionStatus = 2`, with no reason field. The callback has
@@ -279,7 +285,10 @@ manual review notes or decisions) writes `audit_log` (actor, action, target, rea
 Admin-only endpoints. An admin action never bypasses S5: releasing a hold is a request to the
 Orchestrator, not a success.
 
-**A2. Scheduled jobs run on one instance** (ShedLock).
+**A2. Two instances never process the same row.** A job that takes rows (inbox, outbox) may run on
+every instance and claims its rows with `FOR UPDATE SKIP LOCKED`. ShedLock is only for a job that
+must run on one instance at a time. (2 Jan 2027, decision log row 78; replaces "scheduled jobs run
+on one instance".)
 
 **A3. Nothing becomes `EXPIRED` without asking Sadad first** when a provider reference exists.
 When none exists, or Sadad cannot confirm, the attempt stays `UNKNOWN` or in manual review
