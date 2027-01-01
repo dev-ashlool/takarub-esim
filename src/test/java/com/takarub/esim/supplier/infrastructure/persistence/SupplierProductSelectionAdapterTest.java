@@ -23,10 +23,9 @@ import com.takarub.esim.supplier.domain.model.DataUnit;
 /**
  * Unit tests for {@link SupplierProductSelectionAdapter}.
  *
- * <p>Full {@code @DataJpaTest} coverage of the Spring Data {@code findFirst…OrderBy…} query is
- * currently blocked by the pre-existing H2 incompatibility with Flyway V13 ({@code AFTER} clause),
- * same limitation noted on order repository adapter tests. Ordering rules below are asserted via
- * the same comparator encoded in the repository method name.
+ * <p>The repository is mocked, so the Spring Data {@code findFirst…OrderBy…} query itself is not
+ * covered here. Ordering rules below are asserted via the same comparator encoded in the repository
+ * method name.
  */
 @ExtendWith(MockitoExtension.class)
 class SupplierProductSelectionAdapterTest {

@@ -39,11 +39,8 @@ import com.takarub.esim.supplier.domain.model.DataUnit;
 import com.takarub.esim.supplier.domain.model.LocationType;
 
 /**
- * Integration test ({@code @DataJpaTest}, H2 in MySQL mode, Flyway-built schema) for the Order
+ * Integration test ({@code @DataJpaTest}, real MySQL 8, Flyway-built schema) for the Order
  * repository adapter. Named {@code *Test} so it runs in the Surefire test phase.
- *
- * <p>Note: currently blocked by pre-existing H2 incompatibility with Flyway V13 ({@code AFTER}
- * clause). Kept for when that environment issue is fixed.
  */
 @DataJpaTest
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)

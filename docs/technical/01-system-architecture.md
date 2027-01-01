@@ -100,7 +100,7 @@ Copied from `application-local.yml.example`. Holds local DB credentials and encr
 
 ### Test `src/test/resources/application.yml`
 
-H2 MySQL mode + Flyway; Redis autoconfig excluded; fixed test JWT/SMTP secrets.
+Temporary MySQL 8 (Testcontainers) + Flyway; Redis autoconfig excluded; fixed test JWT/SMTP secrets.
 
 ## 6. Security architecture
 

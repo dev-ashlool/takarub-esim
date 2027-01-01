@@ -41,9 +41,8 @@ import com.takarub.esim.supplier.domain.model.DataUnit;
 import com.takarub.esim.supplier.domain.model.LocationType;
 
 /**
- * Persistence adapter for {@link PaymentAttempt}. May fail to start under H2 if Flyway V13
- * {@code AFTER} syntax is incompatible — that is a pre-existing environment blocker, not a
- * TASK-034C defect. Do not modify V13 to make this boot.
+ * Integration test ({@code @DataJpaTest}, real MySQL 8, Flyway-built schema) for the
+ * {@link PaymentAttempt} repository adapter.
  */
 @DataJpaTest
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)

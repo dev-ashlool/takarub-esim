@@ -8,10 +8,12 @@ import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 
 import com.takarub.esim.commerce.application.port.PaymentVerifier;
 import com.takarub.esim.commerce.application.usecase.HandlePaymentNotificationUseCase;
+import com.takarub.esim.commerce.domain.fulfillment.FulfillmentWorkRepository;
 import com.takarub.esim.commerce.domain.order.OrderRepository;
 import com.takarub.esim.commerce.domain.payment.PaymentAttemptRepository;
 import com.takarub.esim.commerce.infrastructure.verification.FakePaymentVerifier;
 import com.takarub.esim.identity.application.port.TransactionRunner;
+import com.takarub.esim.identity.shared.id.IdGenerator;
 import com.takarub.esim.identity.shared.time.ClockProvider;
 
 class CommerceDevPaymentVerificationConfigTest {
@@ -21,6 +23,8 @@ class CommerceDevPaymentVerificationConfigTest {
             .withBean(TransactionRunner.class, () -> mock(TransactionRunner.class))
             .withBean(PaymentAttemptRepository.class, () -> mock(PaymentAttemptRepository.class))
             .withBean(OrderRepository.class, () -> mock(OrderRepository.class))
+            .withBean(FulfillmentWorkRepository.class, () -> mock(FulfillmentWorkRepository.class))
+            .withBean(IdGenerator.class, () -> mock(IdGenerator.class))
             .withBean(ClockProvider.class, () -> mock(ClockProvider.class));
 
     @Test

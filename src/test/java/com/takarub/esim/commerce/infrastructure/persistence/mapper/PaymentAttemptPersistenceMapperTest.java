@@ -19,8 +19,7 @@ import com.takarub.esim.identity.shared.time.ClockProvider;
 import com.takarub.esim.identity.shared.time.SystemClockProvider;
 
 /**
- * Pure mapper round-trip (no Spring / DB). Complements adapter DataJpaTest when Flyway+H2 cannot
- * boot the full persistence context.
+ * Pure mapper round-trip (no Spring / DB). Complements the adapter DataJpaTest.
  */
 class PaymentAttemptPersistenceMapperTest {
 

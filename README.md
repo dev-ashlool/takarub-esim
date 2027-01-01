@@ -1100,7 +1100,7 @@ Open `http://localhost:8080/swagger-ui.html` to explore and test all APIs intera
 ./mvnw test
 ```
 
-Tests use an in-memory H2 database in MySQL compatibility mode. No external database or Redis required for tests.
+Docker must be running: database tests start a temporary MySQL 8 container (Testcontainers) and run the real Flyway migrations on it. They never use your local database, and Redis is not required.
 
 ---
 
