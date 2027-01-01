@@ -285,7 +285,10 @@ manual review notes or decisions) writes `audit_log` (actor, action, target, rea
 Admin-only endpoints. An admin action never bypasses S5: releasing a hold is a request to the
 Orchestrator, not a success.
 
-**A2. Scheduled jobs run on one instance** (ShedLock).
+**A2. Two instances never process the same row.** A job that takes rows (inbox, outbox) may run on
+every instance and claims its rows with `FOR UPDATE SKIP LOCKED`. ShedLock is only for a job that
+must run on one instance at a time. (2 Jan 2027, decision log row 78; replaces "scheduled jobs run
+on one instance".)
 
 **A3. Nothing becomes `EXPIRED` without asking Sadad first** when a provider reference exists.
 When none exists, or Sadad cannot confirm, the attempt stays `UNKNOWN` or in manual review
