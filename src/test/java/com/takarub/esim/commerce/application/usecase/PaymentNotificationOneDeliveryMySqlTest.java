@@ -87,7 +87,9 @@ import jakarta.persistence.EntityManager;
 class PaymentNotificationOneDeliveryMySqlTest {
 
     @Container
-    static final MySQLContainer<?> MYSQL = new MySQLContainer<>("mysql:8.0");
+    static final MySQLContainer<?> MYSQL = new MySQLContainer<>("mysql:8.0")
+            // Same collation as the CREATE DATABASE line in the README; V18 fails on MySQL's default one.
+            .withCommand("--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci");
 
     @DynamicPropertySource
     static void realMySql(DynamicPropertyRegistry registry) {
