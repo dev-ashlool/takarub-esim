@@ -30,6 +30,7 @@ import com.takarub.esim.commerce.domain.payment.PaymentAttemptStatus;
 import com.takarub.esim.commerce.infrastructure.persistence.entity.CartJpaEntity;
 import com.takarub.esim.commerce.infrastructure.persistence.mapper.OrderPersistenceMapper;
 import com.takarub.esim.commerce.infrastructure.persistence.mapper.PaymentAttemptPersistenceMapper;
+import com.takarub.esim.commerce.infrastructure.persistence.repository.PaymentAttemptJpaRepository;
 import com.takarub.esim.identity.domain.user.Role;
 import com.takarub.esim.identity.domain.user.UserId;
 import com.takarub.esim.identity.domain.user.UserStatus;
@@ -41,9 +42,8 @@ import com.takarub.esim.supplier.domain.model.DataUnit;
 import com.takarub.esim.supplier.domain.model.LocationType;
 
 /**
- * Persistence adapter for {@link PaymentAttempt}. May fail to start under H2 if Flyway V13
- * {@code AFTER} syntax is incompatible — that is a pre-existing environment blocker, not a
- * TASK-034C defect. Do not modify V13 to make this boot.
+ * Integration test ({@code @DataJpaTest}, real MySQL 8, Flyway-built schema) for the
+ * {@link PaymentAttempt} repository adapter.
  */
 @DataJpaTest
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
@@ -59,6 +59,9 @@ class PaymentAttemptRepositoryAdapterTest {
 
     @Autowired
     private PaymentAttemptRepositoryAdapter paymentAdapter;
+
+    @Autowired
+    private PaymentAttemptJpaRepository paymentAttemptJpaRepository;
 
     @Autowired
     private OrderRepositoryAdapter orderAdapter;
@@ -147,8 +150,9 @@ class PaymentAttemptRepositoryAdapterTest {
 
         assertThatThrownBy(() -> {
             paymentAdapter.save(second);
-            entityManager.flush();
-        }).isInstanceOf(DataIntegrityViolationException.class);
+            paymentAttemptJpaRepository.flush(); // through Spring Data, which translates the exception
+        }).isInstanceOf(DataIntegrityViolationException.class)
+                .hasMessageContaining("uk_payment_attempts_active_init");
     }
 
     private Order persistOrder() {

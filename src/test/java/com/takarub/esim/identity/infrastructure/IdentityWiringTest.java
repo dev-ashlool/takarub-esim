@@ -28,7 +28,7 @@ import com.takarub.esim.identity.domain.verification.VerificationRepository;
 import com.takarub.esim.identity.shared.security.SecurityContextProvider;
 
 /**
- * Boots the full Spring context against the test (H2) datasource, exercising Flyway migration and
+ * Boots the full Spring context against the test (MySQL 8) datasource, exercising Flyway migration and
  * Hibernate schema validation, and asserts that the infrastructure beans and all explicitly wired
  * use-case beans are present.
  */

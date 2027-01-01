@@ -30,7 +30,7 @@ import com.takarub.esim.identity.shared.time.ClockProvider;
 import com.takarub.esim.identity.shared.time.SystemClockProvider;
 
 /**
- * Integration test (@DataJpaTest, H2 in MySQL mode, Flyway-built schema) for the Session repository
+ * Integration test (@DataJpaTest, real MySQL 8, Flyway-built schema) for the Session repository
  * adapter. Named {@code *Test} so it runs in the Surefire test phase.
  */
 @DataJpaTest

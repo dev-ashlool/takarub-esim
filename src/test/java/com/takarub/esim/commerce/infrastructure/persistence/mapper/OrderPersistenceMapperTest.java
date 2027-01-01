@@ -26,8 +26,7 @@ import com.takarub.esim.supplier.domain.model.DataUnit;
 import com.takarub.esim.supplier.domain.model.LocationType;
 
 /**
- * Pure mapper round-trip (no Spring / DB). Complements {@code OrderRepositoryAdapterTest} when
- * Flyway+H2 cannot boot the full persistence context.
+ * Pure mapper round-trip (no Spring / DB). Complements {@code OrderRepositoryAdapterTest}.
  */
 class OrderPersistenceMapperTest {
 
